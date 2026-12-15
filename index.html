@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoLab — Web Kriptografi Enkripsi & Dekripsi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#0a0f1c',
+                            card: '#111827',
+                            border: '#1f2937',
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0f1c;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+            color: #f3f4f6;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(55, 65, 81, 0.6);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0f1c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+        /* Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #06b6d4;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #1f2937;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="border-b border-gray-800/80 bg-[#0a0f1c]/90 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <svg class="w-6 h-6 text-gray-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        CryptoLab
+                        <span class="text-xs font-mono font-normal px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">v2.0</span>
+                    </h1>
+                    <p class="text-xs text-gray-400">Suite Enkripsi & Dekripsi Kriptografi Modern dan Klasik</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 flex-wrap justify-center">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Client-Side Web Crypto API
+                </div>
+                <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800/70 border border-gray-700 text-gray-300 text-xs">
+                    <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    Zero-Server Processing
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Algorithm Selector Navigation -->
+        <section aria-label="Pilih Algoritma Kriptografi">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Pilih Algoritma Kriptografi</span>
+                <span id="algoCategoryBadge" class="text-xs font-mono text-cyan-400">Symmetric Block Cipher (AEAD)</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5" id="algoTabs">
+                <button type="button" data-algo="aes" class="algo-tab active flex flex-col items-start p-3.5 rounded-xl border transition-all text-left bg-cyan-500/15 border-cyan-500 text-white shadow-lg shadow-cyan-500/10">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span class="font-bold text-sm">AES-256-GCM</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Modern</span>
+                    </div>
+                    <span class="text-xs text-gray-400 line-clamp-1">Simetris + PBKDF2</span>
+                </button>
+
+                <button type="button" data-algo="rsa" class="algo-tab flex flex-col items-start p-3.5 rounded-xl border transition-all text-left bg-gray-900/60 border-gray-800 text-gray-300 hover:border-gray-700 hover:bg-gray-800/60">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span class="font-bold text-sm">RSA-2048-OAEP</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">Asimetris</span>
+                    </div>
+                    <span class="text-xs text-gray-400 line-clamp-1">Public/Private Key</span>
+                </button>
+
+                <button type="button" data-algo="vigenere" class="algo-tab flex flex-col items-start p-3.5 rounded-xl border transition-all text-left bg-gray-900/60 border-gray-800 text-gray-300 hover:border-gray-700 hover:bg-gray-800/60">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span class="font-bold text-sm">Vigenère Cipher</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Klasik</span>
+                    </div>
+                    <span class="text-xs text-gray-400 line-clamp-1">Substitusi Polialfabetik</span>
+                </button>
+
+                <button type="button" data-algo="caesar" class="algo-tab flex flex-col items-start p-3.5 rounded-xl border transition-all text-left bg-gray-900/60 border-gray-800 text-gray-300 hover:border-gray-700 hover:bg-gray-800/60">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span class="font-bold text-sm">Caesar Cipher</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Klasik</span>
+                    </div>
+                    <span class="text-xs text-gray-400 line-clamp-1">Shift Cipher (Mod 26)</span>
+                </button>
+
+                <button type="button" data-algo="xor" class="algo-tab col-span-2 sm:col-span-1 flex flex-col items-start p-3.5 rounded-xl border transition-all text-left bg-gray-900/60 border-gray-800 text-gray-300 hover:border-gray-700 hover:bg-gray-800/60">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span class="font-bold text-sm">XOR Cipher</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Bitwise</span>
+                    </div>
+                    <span class="text-xs text-gray-400 line-clamp-1">Operasi Logika Bit (⊕)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Mode Toggle (Encrypt vs Decrypt) -->
+        <section class="glass-panel rounded-2xl p-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="grid grid-cols-2 w-full sm:w-auto sm:min-w-[340px] bg-gray-950/80 p-1 rounded-xl border border-gray-800">
+                <button type="button" id="btnModeEncrypt" class="mode-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg font-semibold text-sm transition-all bg-gradient-to-r from-cyan-600 to-cyan-500 text-white shadow-md">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    Enkripsi (Encrypt)
+                </button>
+                <button type="button" id="btnModeDecrypt" class="mode-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg font-semibold text-sm transition-all text-gray-400 hover:text-white">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>
+                    Dekripsi (Decrypt)
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-end px-2">
+                <button type="button" id="btnSwapTest" title="Pindahkan hasil output ke kolom input dan beralih ke mode sebaliknya" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+                    Tukar & Uji Dekripsi
+                </button>
+                <button type="button" id="btnResetAll" class="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 text-xs font-medium transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Reset
+                </button>
+            </div>
+        </section>
+
+        <!-- Error Alert Banner -->
+        <div id="errorBanner" class="hidden rounded-xl bg-red-500/10 border border-red-500/40 p-4 flex items-start gap-3 text-red-300">
+            <svg class="w-5 h-5 text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <div class="text-sm flex-1">
+                <h4 class="font-semibold text-red-200" id="errorTitle">Terjadi Kesalahan Kriptografi</h4>
+                <p id="errorMessage" class="text-xs text-red-300/90 mt-0.5">Detail pesan kesalahan akan muncul di sini.</p>
+            </div>
+            <button type="button" onclick="hideError()" class="text-red-400 hover:text-red-200 p-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Dynamic Algorithm Configuration Panel -->
+        <section class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                    <span id="configPanelTitle">Parameter & Kunci AES-256-GCM</span>
+                </h2>
+                <span class="text-xs text-gray-400 font-mono" id="keyRequirementHint">PBKDF2 (100.000 iterasi, SHA-256)</span>
+            </div>
+
+            <!-- 1. AES-256-GCM Config -->
+            <div id="config-aes" class="algo-config space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2 space-y-1.5">
+                        <label for="aesPassword" class="block text-xs font-medium text-gray-300">Password / Passphrase Rahasia</label>
+                        <div class="relative flex items-center">
+                            <input type="password" id="aesPassword" placeholder="Masukkan passphrase kuat atau klik Generate Key..." class="w-full bg-gray-950/90 border border-gray-700 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-xl pl-3.5 pr-24 py-2.5 text-sm font-mono text-white placeholder-gray-600 outline-none transition-all">
+                            <div class="absolute right-2 flex items-center gap-1">
+                                <button type="button" id="btnToggleAesPass" title="Tampilkan/Sembunyikan Password" class="p-1.5 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition-colors">
+                                    <svg id="iconEyeOpen" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    <svg id="iconEyeClosed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
+                                </button>
+                                <button type="button" id="btnGenAesKey" class="px-2.5 py-1 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 rounded-lg text-xs font-medium transition-all">
+                                    Acak
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="aesFormat" class="block text-xs font-medium text-gray-300">Format Encoding Paket Ciphertext</label>
+                        <select id="aesFormat" class="w-full bg-gray-950/90 border border-gray-700 focus:border-cyan-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none">
+                            <option value="base64">Base64 (Standar Ringkas)</option>
+                            <option value="hex">Hexadecimal (Base16)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. RSA-2048-OAEP Config -->
+            <div id="config-rsa" class="algo-config hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-950/60 p-3.5 rounded-xl border border-gray-800">
+                    <div>
+                        <p class="text-xs font-semibold text-gray-200">Manajemen Pasangan Kunci Asimetris (RSA-2048)</p>
+                        <p class="text-xs text-gray-400">Enkripsi menggunakan <span class="text-cyan-400 font-mono">Public Key</span>, dekripsi menggunakan <span class="text-emerald-400 font-mono">Private Key</span>.</p>
+                    </div>
+                    <button type="button" id="btnGenRsaKeys" class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white text-xs font-semibold shadow-lg transition-all shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                        Generate Key Pair (2048-bit)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Public Key -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <label for="rsaPublicKey" class="text-xs font-medium text-cyan-400 flex items-center gap-1.5">
+                                Public Key (SPKI PEM) — Untuk Enkripsi
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="copyTextFromId('rsaPublicKey', 'Public Key')" class="text-[11px] px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700">Salin</button>
+                                <button type="button" onclick="downloadPem('rsaPublicKey', 'public_key.pem')" class="text-[11px] px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-cyan-300 border border-gray-700">.PEM</button>
+                            </div>
+                        </div>
+                        <textarea id="rsaPublicKey" rows="4" placeholder="-----BEGIN PUBLIC KEY-----&#10;Klik 'Generate Key Pair' atau tempel Public Key PEM di sini...&#10;-----END PUBLIC KEY-----" class="w-full bg-gray-950/90 border border-gray-700 focus:border-cyan-500 rounded-xl p-3 text-xs font-mono text-gray-200 placeholder-gray-600 outline-none resize-none"></textarea>
+                    </div>
+
+                    <!-- Private Key -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <label for="rsaPrivateKey" class="text-xs font-medium text-emerald-400 flex items-center gap-1.5">
+                                Private Key (PKCS#8 PEM) — Untuk Dekripsi
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="copyTextFromId('rsaPrivateKey', 'Private Key')" class="text-[11px] px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700">Salin</button>
+                                <button type="button" onclick="downloadPem('rsaPrivateKey', 'private_key.pem')" class="text-[11px] px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-emerald-300 border border-gray-700">.PEM</button>
+                            </div>
+                        </div>
+                        <textarea id="rsaPrivateKey" rows="4" placeholder="-----BEGIN PRIVATE KEY-----&#10;Klik 'Generate Key Pair' atau tempel Private Key PEM di sini...&#10;-----END PRIVATE KEY-----" class="w-full bg-gray-950/90 border border-gray-700 focus:border-emerald-500 rounded-xl p-3 text-xs font-mono text-gray-200 placeholder-gray-600 outline-none resize-none"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Vigenere Cipher Config -->
+            <div id="config-vigenere" class="algo-config hidden space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                    <div class="md:col-span-2 space-y-1.5">
+                        <label for="vigenereKey" class="block text-xs font-medium text-gray-300">Kata Kunci Alfabet (Keyword A-Z)</label>
+                        <input type="text" id="vigenereKey" value="KRIPTOGRAFI" placeholder="Contoh: KRIPTOGRAFI" class="w-full bg-gray-950/90 border border-gray-700 focus:border-cyan-500 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-white placeholder-gray-600 outline-none">
+                    </div>
+                    <div class="flex items-center h-[42px] px-3.5 rounded-xl bg-gray-950/70 border border-gray-800">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" id="vigenerePreserve" checked class="w-4 h-4 rounded border-gray-600 text-cyan-500 focus:ring-cyan-500 bg-gray-900">
+                            <span class="text-xs text-gray-300">Pertahankan Spasi & Simbol</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Caesar Cipher Config -->
+            <div id="config-caesar" class="algo-config hidden space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                    <div class="md:col-span-2 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label for="caesarShiftRange" class="text-xs font-medium text-gray-300">Jumlah Pergeseran (Shift Key: 1 – 25)</label>
+                            <span class="text-xs font-mono text-cyan-400">E(x) = (x + <span id="caesarShiftFormula">3</span>) mod 26</span>
+                        </div>
+                        <input type="range" id="caesarShiftRange" min="1" max="25" value="3" class="w-full">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="caesarShiftNum" class="block text-xs font-medium text-gray-300">Nilai Shift</label>
+                        <input type="number" id="caesarShiftNum" min="1" max="25" value="3" class="w-full bg-gray-950/90 border border-gray-700 focus:border-cyan-500 rounded-xl px-3.5 py-2 text-sm font-mono text-center text-white outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. XOR Cipher Config -->
+            <div id="config-xor" class="algo-config hidden space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2 space-y-1.5">
+                        <label for="xorKey" class="block text-xs font-medium text-gray-300">Secret Key (String / Karakter Bebas)</label>
+                        <input type="text" id="xorKey" value="SecretKey2026" placeholder="Masukkan kunci rahasia untuk operasi XOR..." class="w-full bg-gray-950/90 border border-gray-700 focus:border-cyan-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-gray-600 outline-none">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="xorFormat" class="block text-xs font-medium text-gray-300">Format Ciphertext</label>
+                        <select id="xorFormat" class="w-full bg-gray-950/90 border border-gray-700 focus:border-cyan-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none">
+                            <option value="hex">Hexadecimal (Mudah Dibaca)</option>
+                            <option value="base64">Base64 (Ringkas)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace: Input & Output Areas -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Input Box -->
+            <div class="glass-panel rounded-2xl p-5 flex flex-col space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                        <label for="inputText" id="inputLabel" class="text-sm font-semibold text-white">Input Plaintext (Teks Asli)</label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 text-xs transition-colors">
+                            <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            <span>Upload .TXT</span>
+                            <input type="file" id="fileUpload" accept=".txt" class="hidden">
+                        </label>
+                        <button type="button" id="btnSampleText" class="px-2.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 text-xs transition-colors">
+                            Contoh Teks
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="inputText" rows="7" placeholder="Ketik atau tempel teks yang ingin dienkripsi di sini..." class="w-full flex-grow bg-gray-950/90 border border-gray-700/80 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-xl p-4 text-sm font-mono text-gray-100 placeholder-gray-600 outline-none resize-y leading-relaxed"></textarea>
+
+                <div class="flex items-center justify-between pt-1">
+                    <span id="inputStats" class="text-xs font-mono text-gray-500">0 karakter | 0 byte</span>
+                    <button type="button" id="btnExecute" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-gray-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition-all transform active:scale-[0.98]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        <span id="btnExecuteText">Proses Enkripsi</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Output Box -->
+            <div class="glass-panel rounded-2xl p-5 flex flex-col space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <label for="outputText" id="outputLabel" class="text-sm font-semibold text-white">Output Ciphertext (Hasil Enkripsi)</label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btnCopyOutput" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-medium transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            Salin Hasil
+                        </button>
+                        <button type="button" id="btnDownloadOutput" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 text-xs transition-colors">
+                            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            Download .TXT
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="outputText" readonly rows="7" placeholder="Hasil enkripsi atau dekripsi akan muncul di sini..." class="w-full flex-grow bg-gray-950/90 border border-gray-800 rounded-xl p-4 text-sm font-mono text-emerald-300 placeholder-gray-600 outline-none resize-y leading-relaxed"></textarea>
+
+                <div class="flex items-center justify-between pt-1">
+                    <span id="outputStats" class="text-xs font-mono text-gray-500">0 karakter | 0 byte</span>
+                    <span id="processTimeBadge" class="text-xs font-mono text-gray-400">Siap diproses</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cryptographic Inspection / Visualization Panel (Dynamic per Algorithm) -->
+        <section id="inspectionPanel" class="glass-panel rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-gray-800 pb-2.5">
+                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span id="inspectionTitle">Inspeksi Parameter & Visualisasi Kriptografis</span>
+                </h3>
+                <span class="text-[11px] font-mono text-gray-400">Output Edukasi & Analisis</span>
+            </div>
+            <div id="inspectionContent" class="text-xs text-gray-300 font-mono">
+                <p class="text-gray-500 italic">Jalankan proses enkripsi atau dekripsi untuk melihat detail parameter teknis (Salt, IV, Matriks Pergeseran, Biner Bitwise, atau Brute-Force Preview).</p>
+            </div>
+        </section>
+
+        <!-- Educational / Academic Theory Panel -->
+        <section class="glass-panel rounded-2xl p-6 space-y-4">
+            <div class="flex items-center gap-2.5">
+                <div class="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <div>
+                    <h3 id="theoryTitle" class="text-base font-bold text-white">Konsep & Cara Kerja: AES-256-GCM</h3>
+                    <p class="text-xs text-gray-400">Referensi Akademis Mata Kuliah Kriptografi</p>
+                </div>
+            </div>
+
+            <div id="theoryBody" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-300 leading-relaxed">
+                <!-- Filled dynamically via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800/80 bg-[#0a0f1c] py-5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+            <p>CryptoLab — Aplikasi Edukasi & Praktikum Kriptografi. Berjalan 100% di sisi klien (Browser).</p>
+            <p class="font-mono">Powered by Native Web Crypto API (`crypto.subtle`)</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // =========================================================================
+        // 1. STATE MANAGEMENT & CONFIGURATION DATA
+        // =========================================================================
+        const state = {
+            algo: 'aes',      // 'aes' | 'rsa' | 'vigenere' | 'caesar' | 'xor'
+            mode: 'encrypt'   // 'encrypt' | 'decrypt'
+        };
+
+        const ALGO_METADATA = {
+            aes: {
+                title: 'Parameter & Kunci AES-256-GCM',
+                category: 'Symmetric Block Cipher (AEAD)',
+                hint: 'PBKDF2 (100.000 iterasi, SHA-256) + Random Salt & IV',
+                theoryTitle: 'Konsep & Cara Kerja: AES-256-GCM (Advanced Encryption Standard)',
+                theory: [
+                    {
+                        heading: '1. Kriptografi Simetris & AEAD',
+                        text: 'AES-256 menggunakan kunci simetris sepanjang 256-bit dengan struktur Substitution-Permutation Network (14 putaran). Mode Galois/Counter Mode (GCM) menyediakan Authenticated Encryption with Associated Data (AEAD) yang menjamin kerahasiaan sekaligus integritas data (Authentication Tag 128-bit).'
+                    },
+                    {
+                        heading: '2. Key Derivation (PBKDF2)',
+                        text: 'Password manusia tidak langsung dijadikan kunci AES. Sistem menggunakan PBKDF2-HMAC-SHA256 sebanyak 100.000 iterasi dengan 16-byte Random Salt untuk menurunkan kunci kriptografis 256-bit guna mencegah serangan Brute-Force dan Rainbow Table.'
+                    },
+                    {
+                        heading: '3. Struktur Paket Output',
+                        text: 'Agar proses dekripsi bersifat deterministik tanpa menyimpan state di server, hasil enkripsi menggabungkan [Salt (16B) + IV/Nonce (12B) + Ciphertext + GCM Auth Tag (16B)] menjadi satu rangkaian Base64 atau Hexadecimal.'
+                    }
+                ]
+            },
+            rsa: {
+                title: 'Manajemen Kunci Asimetris RSA-2048-OAEP',
+                category: 'Asymmetric Public-Key Cryptography',
+                hint: 'Modulus 2048-bit • Padding OAEP dengan Hash SHA-256',
+                theoryTitle: 'Konsep & Cara Kerja: RSA-2048-OAEP',
+                theory: [
+                    {
+                        heading: '1. Kriptografi Kunci Publik',
+                        text: 'RSA (Rivest–Shamir–Adleman) bekerja berdasarkan kesulitan matematis memfaktorkan bilangan bulat besar hasil perkalian dua bilangan prima (n = p × q). Sepasang kunci dihasilkan: Public Key (e, n) untuk enkripsi dan Private Key (d, n) untuk dekripsi.'
+                    },
+                    {
+                        heading: '2. Skema Padding OAEP',
+                        text: 'Implementasi ini menggunakan Optimal Asymmetric Encryption Padding (OAEP) dengan fungsi hash SHA-256. OAEP menambahkan keacakan pada plaintext sebelum pemangkatan modular sehingga mengenkripsi pesan yang sama dua kali akan menghasilkan ciphertext berbeda (Semantic Security).'
+                    },
+                    {
+                        heading: '3. Batasan Ukuran Blok Pesan',
+                        text: 'Pada RSA-2048 dengan OAEP-SHA256, ukuran maksimum plaintext adalah (2048/8) - 2×(256/8) - 2 = 256 - 64 - 2 = 190 byte. Untuk data yang lebih besar, praktik standar industri menggunakan Hybrid Encryption (RSA mengenkripsi kunci AES).'
+                    }
+                ]
+            },
+            vigenere: {
+                title: 'Parameter Vigenère Cipher',
+                category: 'Classical Polyalphabetic Substitution',
+                hint: 'Aritmatika Modular (Mod 26) Berbasis Kata Kunci',
+                theoryTitle: 'Konsep & Cara Kerja: Vigenère Cipher',
+                theory: [
+                    {
+                        heading: '1. Substitusi Polialfabetik',
+                        text: 'Berbeda dengan Caesar Cipher yang hanya menggunakan satu abjad geser (monoalfabetik), Vigenère menggunakan deretan Caesar Cipher berbeda berdasarkan huruf-huruf pada kata kunci yang diulang secara periodik sepanjang plaintext.'
+                    },
+                    {
+                        heading: '2. Formulasi Matematis',
+                        text: 'Dengan memetakan A=0, B=1, ..., Z=25: Enkripsi dirumuskan sebagai Cᵢ = (Pᵢ + Kᵢ) mod 26, sedangkan Dekripsi dirumuskan sebagai Pᵢ = (Cᵢ - Kᵢ + 26) mod 26, di mana Kᵢ adalah indeks karakter kunci ke-i.'
+                    },
+                    {
+                        heading: '3. Analisis Keamanan',
+                        text: 'Vigenère tahan terhadap analisis frekuensi sederhana karena satu huruf plaintext dapat dipetakan menjadi beberapa huruf ciphertext berbeda. Namun, cipher ini dapat dipecahkan menggunakan metode Kasiski Examination atau Index of Coincidence untuk mencari panjang kunci.'
+                    }
+                ]
+            },
+            caesar: {
+                title: 'Parameter Caesar Cipher',
+                category: 'Classical Monoalphabetic Shift Cipher',
+                hint: 'Ruang Kunci (Keyspace) Terbatas: 25 Kemungkinan',
+                theoryTitle: 'Konsep & Cara Kerja: Caesar Cipher',
+                theory: [
+                    {
+                        heading: '1. Prinsip Pergeseran Alfabet',
+                        text: 'Salah satu teknik kriptografi tertua yang digunakan oleh Julius Caesar. Setiap huruf dalam plaintext digeser sejumlah posisi tetap (k) dalam urutan alfabet Latin 26 huruf.'
+                    },
+                    {
+                        heading: '2. Formulasi Matematis',
+                        text: 'Secara matematis direpresentasikan dengan aritmatika modulo 26: Enkripsi Eₖ(x) = (x + k) mod 26 dan Dekripsi Dₖ(x) = (x - k + 26) mod 26. Untuk k = 3, huruf A menjadi D, B menjadi E, dan seterusnya.'
+                    },
+                    {
+                        heading: '3. Kerentanan Brute-Force',
+                        text: 'Karena ruang kuncinya sangat kecil (hanya 25 pergeseran efektif), Caesar Cipher sangat rentan terhadap serangan Brute-Force (Exhaustive Key Search) dan analisis frekuensi huruf.'
+                    }
+                ]
+            },
+            xor: {
+                title: 'Parameter Bitwise XOR Cipher',
+                category: 'Symmetric Stream / Bitwise Operation',
+                hint: 'Sifat Involutif: (A ⊕ K) ⊕ K = A',
+                theoryTitle: 'Konsep & Cara Kerja: Bitwise XOR Cipher',
+                theory: [
+                    {
+                        heading: '1. Gerbang Logika Exclusive-OR (⊕)',
+                        text: 'Operasi XOR membandingkan dua bit: menghasilkan 1 jika kedua bit berbeda, dan 0 jika sama. Setiap byte teks (UTF-8) di-XOR-kan dengan byte yang bersesuaian dari kunci rahasia secara berulang.'
+                    },
+                    {
+                        heading: '2. Sifat Simetris & Reversibel',
+                        text: 'Keunikan utama operasi XOR dalam ilmu komputer adalah sifat involutifnya: C = P ⊕ K dan P = C ⊕ K. Artinya, fungsi enkripsi dan dekripsi menggunakan operasi matematis yang identik.'
+                    },
+                    {
+                        heading: '3. Relevansi Modern',
+                        text: 'Meskipun Repeating-Key XOR sederhana rentan terhadap analisis statistik, operasi XOR merupakan komponen fundamental hampir seluruh algoritma modern, mulai dari One-Time Pad (OTP), mode CBC/CTR pada AES, hingga Stream Cipher ChaCha20.'
+                    }
+                ]
+            }
+        };
+
+        // =========================================================================
+        // 2. DOM ELEMENTS & HELPER UTILITIES
+        // =========================================================================
+        const el = {
+            algoTabs: document.querySelectorAll('.algo-tab'),
+            algoCategoryBadge: document.getElementById('algoCategoryBadge'),
+            configPanelTitle: document.getElementById('configPanelTitle'),
+            keyRequirementHint: document.getElementById('keyRequirementHint'),
+            configs: document.querySelectorAll('.algo-config'),
+            
+            btnModeEncrypt: document.getElementById('btnModeEncrypt'),
+            btnModeDecrypt: document.getElementById('btnModeDecrypt'),
+            btnSwapTest: document.getElementById('btnSwapTest'),
+            btnResetAll: document.getElementById('btnResetAll'),
+            
+            inputLabel: document.getElementById('inputLabel'),
+            outputLabel: document.getElementById('outputLabel'),
+            inputText: document.getElementById('inputText'),
+            outputText: document.getElementById('outputText'),
+            inputStats: document.getElementById('inputStats'),
+            outputStats: document.getElementById('outputStats'),
+            processTimeBadge: document.getElementById('processTimeBadge'),
+            
+            btnExecute: document.getElementById('btnExecute'),
+            btnExecuteText: document.getElementById('btnExecuteText'),
+            btnCopyOutput: document.getElementById('btnCopyOutput'),
+            btnDownloadOutput: document.getElementById('btnDownloadOutput'),
+            btnSampleText: document.getElementById('btnSampleText'),
+            fileUpload: document.getElementById('fileUpload'),
+            
+            errorBanner: document.getElementById('errorBanner'),
+            errorTitle: document.getElementById('errorTitle'),
+            errorMessage: document.getElementById('errorMessage'),
+            
+            inspectionTitle: document.getElementById('inspectionTitle'),
+            inspectionContent: document.getElementById('inspectionContent'),
+            theoryTitle: document.getElementById('theoryTitle'),
+            theoryBody: document.getElementById('theoryBody'),
+            toastContainer: document.getElementById('toastContainer')
+        };
+
+        const textEncoder = new TextEncoder();
+        const textDecoder = new TextDecoder();
+
+        // Toast Notification System
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            const colors = type === 'success' 
+                ? 'bg-gray-900/95 border-emerald-500/50 text-emerald-300' 
+                : 'bg-gray-900/95 border-cyan-500/50 text-cyan-300';
+            
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors}`;
+            toast.innerHTML = `
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>${message}</span>
+            `;
+            el.toastContainer.appendChild(toast);
+            
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function showError(title, message) {
+            el.errorTitle.textContent = title;
+            el.errorMessage.textContent = message;
+            el.errorBanner.classList.remove('hidden');
+        }
+
+        function hideError() {
+            el.errorBanner.classList.add('hidden');
+        }
+
+        // Byte Conversion Utilities
+        function bytesToHex(bytes) {
+            return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function hexToBytes(hex) {
+            const cleanHex = hex.replace(/\s+/g, '');
+            if (cleanHex.length === 0 || cleanHex.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(cleanHex)) {
+                throw new Error('Format Hexadecimal tidak valid (panjang harus genap dan hanya karakter 0-9, A-F).');
+            }
+            const bytes = new Uint8Array(cleanHex.length / 2);
+            for (let i = 0; i < cleanHex.length; i += 2) {
+                bytes[i / 2] = parseInt(cleanHex.substr(i, 2), 16);
+            }
+            return bytes;
+        }
+
+        function bytesToBase64(bytes) {
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+            }
+            return btoa(binary);
+        }
+
+        function base64ToBytes(base64) {
+            try {
+                const cleanB64 = base64.replace(/\s+/g, '');
+                const binary = atob(cleanB64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                return bytes;
+            } catch (e) {
+                throw new Error('Format Base64 tidak valid atau karakter terpotong.');
+            }
+        }
+
+        function updateStats() {
+            const inVal = el.inputText.value;
+            const outVal = el.outputText.value;
+            el.inputStats.textContent = `${inVal.length} karakter | ${textEncoder.encode(inVal).length} byte`;
+            el.outputStats.textContent = `${outVal.length} karakter | ${textEncoder.encode(outVal).length} byte`;
+        }
+
+        // =========================================================================
+        // 3. CRYPTOGRAPHIC ALGORITHMS IMPLEMENTATION
+        // =========================================================================
+
+        // --- A. AES-256-GCM (Web Crypto API) ---
+        async function deriveAesKey(password, salt) {
+            const keyMaterial = await window.crypto.subtle.importKey(
+                'raw',
+                textEncoder.encode(password),
+                { name: 'PBKDF2' },
+                false,
+                ['deriveKey']
+            );
+            return window.crypto.subtle.deriveKey(
+                {
+                    name: 'PBKDF2',
+                    salt: salt,
+                    iterations: 100000,
+                    hash: 'SHA-256'
+                },
+                keyMaterial,
+                { name: 'AES-GCM', length: 256 },
+                false,
+                ['encrypt', 'decrypt']
+            );
+        }
+
+        async function processAES(text, mode) {
+            const password = document.getElementById('aesPassword').value;
+            const format = document.getElementById('aesFormat').value;
+
+            if (!password) {
+                throw new Error('Password / Passphrase AES-256 tidak boleh kosong.');
+            }
+
+            if (mode === 'encrypt') {
+                const salt = window.crypto.getRandomValues(new Uint8Array(16)); // 128-bit Salt
+                const iv = window.crypto.getRandomValues(new Uint8Array(12));   // 96-bit Nonce/IV
+                const key = await deriveAesKey(password, salt);
+                const plaintextBytes = textEncoder.encode(text);
+
+                const encryptedBuffer = await window.crypto.subtle.encrypt(
+                    { name: 'AES-GCM', iv: iv, tagLength: 128 },
+                    key,
+                    plaintextBytes
+                );
+
+                const cipherBytes = new Uint8Array(encryptedBuffer);
+                // Gabungkan paket: [16B Salt] + [12B IV] + [Ciphertext + 16B GCM Tag]
+                const combined = new Uint8Array(salt.length + iv.length + cipherBytes.length);
+                combined.set(salt, 0);
+                combined.set(iv, salt.length);
+                combined.set(cipherBytes, salt.length + iv.length);
+
+                const output = format === 'base64' ? bytesToBase64(combined) : bytesToHex(combined);
+
+                renderInspection('Detail Paket Enkripsi AES-256-GCM', `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="bg-gray-950/80 p-3 rounded-xl border border-gray-800">
+                            <span class="text-[11px] text-gray-500 block">Random Salt (16 Byte)</span>
+                            <span class="text-cyan-400 break-all">${bytesToHex(salt)}</span>
+                        </div>
+                        <div class="bg-gray-950/80 p-3 rounded-xl border border-gray-800">
+                            <span class="text-[11px] text-gray-500 block">Random IV / Nonce (12 Byte)</span>
+                            <span class="text-emerald-400 break-all">${bytesToHex(iv)}</span>
+                        </div>
+                        <div class="bg-gray-950/80 p-3 rounded-xl border border-gray-800">
+                            <span class="text-[11px] text-gray-500 block">Key Derivation Function</span>
+                            <span class="text-gray-200">PBKDF2-SHA256 (100k iter)</span>
+                        </div>
+                        <div class="bg-gray-950/80 p-3 rounded-xl border border-gray-800">
+                            <span class="text-[11px] text-gray-500 block">Total Ukuran Paket</span>
+                            <span class="text-amber-300">${combined.length} Byte (incl. 16B Auth Tag)</span>
+                        </div>
+                    </div>
+                `);
+
+                return output;
+            } else {
+                const combined = format === 'base64' ? base64ToBytes(text) : hexToBytes(text);
+                if (combined.length < 44) { // 16B salt + 12B IV + 16B GCM tag minimum
+                    throw new Error('Data ciphertext terlalu pendek untuk paket AES-256-GCM yang valid.');
+                }
+
+                const salt = combined.slice(0, 16);
+                const iv = combined.slice(16, 28);
+                const cipherBytes = combined.slice(28);
+
+                const key = await deriveAesKey(password, salt);
+
+                try {
+                    const decryptedBuffer = await window.crypto.subtle.decrypt(
+                        { name: 'AES-GCM', iv: iv, tagLength: 128 },
+                        key,
+                        cipherBytes
+                    );
+
+                    renderInspection('Verifikasi Dekripsi AES-256-GCM Berhasil', `
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="bg-gray-950/80 p-3 rounded-xl border border-gray-800">
+                                <span class="text-[11px] text-gray-500 block">Extracted Salt (Hex)</span>
+                                <span class="text-cyan-400 break-all">${bytesToHex(salt)}</span>
+                            </div>
+                            <div class="bg-gray-950/80 p-3 rounded-xl border border-gray-800">
+                                <span class="text-[11px] text-gray-500 block">Extracted IV (Hex)</span>
+                                <span class="text-emerald-400 break-all">${bytesToHex(iv)}</span>
+                            </div>
+                            <div class="bg-gray-950/80 p-3 rounded-xl border border-emerald-500/30">
+                                <span class="text-[11px] text-gray-500 block">GCM Integrity Check</span>
+                                <span class="text-emerald-400 font-semibold">VALID (Tag 128-bit Terverifikasi)</span>
+                            </div>
+                        </div>
+                    `);
+
+                    return textDecoder.decode(decryptedBuffer);
+                } catch (e) {
+                    throw new Error('Dekripsi gagal! Password salah atau ciphertext telah dimodifikasi (GCM Authentication Tag tidak cocok).');
+                }
+            }
+        }
+
+        // --- B. RSA-2048-OAEP (Web Crypto API) ---
+        function formatPem(base64Str, label) {
+            const lines = base64Str.match(/.{1,64}/g) || [];
+            return `-----BEGIN ${label}-----\n${lines.join('\n')}\n-----END ${label}-----`;
+        }
+
+        function parsePemToBytes(pem, expectedLabel) {
+            const cleaned = pem
+                .replace(new RegExp(`-----BEGIN ${expectedLabel}-----`, 'g'), '')
+                .replace(new RegExp(`-----END ${expectedLabel}-----`, 'g'), '')
+                .replace(/\s+/g, '');
+            if (!cleaned) {
+                throw new Error(`Kunci ${expectedLabel} kosong atau header PEM tidak sesuai.`);
+            }
+            return base64ToBytes(cleaned);
+        }
+
+        async function generateRsaKeyPair() {
+            const btn = document.getElementById('btnGenRsaKeys');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span> Generating 2048-bit...`;
+
+            try {
+                const keyPair = await window.crypto.subtle.generateKey(
+                    {
+                        name: 'RSA-OAEP',
+                        modulusLength: 2048,
+                        publicExponent: new Uint8Array([1, 0, 1]), // 65537
+                        hash: 'SHA-256'
+                    },
+                    true,
+                    ['encrypt', 'decrypt']
+                );
+
+                const spki = await window.crypto.subtle.exportKey('spki', keyPair.publicKey);
+                const pkcs8 = await window.crypto.subtle.exportKey('pkcs8', keyPair.privateKey);
+
+                document.getElementById('rsaPublicKey').value = formatPem(bytesToBase64(new Uint8Array(spki)), 'PUBLIC KEY');
+                document.getElementById('rsaPrivateKey').value = formatPem(bytesToBase64(new Uint8Array(pkcs8)), 'PRIVATE KEY');
+
+                showToast('Pasangan kunci RSA-2048-OAEP berhasil dibuat!');
+                hideError();
+            } catch (err) {
+                showError('Gagal Membuat Kunci RSA', err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        async function processRSA(text, mode) {
+            if (mode === 'encrypt') {
+                const pubPem = document.getElementById('rsaPublicKey').value.trim();
+                if (!pubPem) throw new Error('Public Key PEM diperlukan untuk enkripsi RSA. Klik "Generate Key Pair" terlebih dahulu.');
+
+                const plaintextBytes = textEncoder.encode(text);
+                if (plaintextBytes.length > 190) {
+                    throw new Error(`Panjang pesan (${plaintextBytes.length} byte) melebihi batas maksimum RSA-2048-OAEP (maksimal 190 byte).`);
+                }
+
+                let publicKey;
+                try {
+                    const keyBytes = parsePemToBytes(pubPem, 'PUBLIC KEY');
+                    publicKey = await window.crypto.subtle.importKey(
+                        'spki',
+                        keyBytes,
+                        { name: 'RSA-OAEP', hash: 'SHA-256' },
+                        false,
+                        ['encrypt']
+                    );
+                } catch (e) {
+                    throw new Error('Format Public Key SPKI PEM tidak valid.');
+                }
+
+                const encrypted = await window.crypto.subtle.encrypt(
+                    { name: 'RSA-OAEP' },
+                    publicKey,
+                    plaintextBytes
+                );
+
+                const cipherBytes = new Uint8Array(encrypted);
+                renderInspection('Detail Operasi Enkripsi Asimetris RSA-2048', `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-gray-950/80 p-3 rounded-xl border border-gray-800">
+                            <span class="text-[11px] text-gray-500 block">Kunci Digunakan</span>
+                            <span class="text-cyan-400">Public Key (Modulus 2048-bit)</span>
+                        </div>
+                        <div class="bg-gray-950/80 p-3 rounded-xl border border-gray-800">
+                            <span class="text-[11px] text-gray-500 block">Skema Padding & Hash</span>
+                            <span class="text-purple-400">OAEP + SHA-256</span>
+                        </div>
+                        <div class="bg-gray-950/80 p-3 rounded-xl border border-gray-800">
+                            <span class="text-[11px] text-gray-500 block">Ukuran Blok Output</span>
+                            <span class="text-emerald-400">${cipherBytes.length} Byte (2048 bit)</span>
+                        </div>
+                    </div>
+                `);
+
+                return bytesToBase64(cipherBytes);
+            } else {
+                const privPem = document.getElementById('rsaPrivateKey').value.trim();
+                if (!privPem) throw new Error('Private Key PEM diperlukan untuk dekripsi RSA.');
+
+                let privateKey;
+                try {
+                    const keyBytes = parsePemToBytes(privPem, 'PRIVATE KEY');
+                    privateKey = await window.crypto.subtle.importKey(
+                        'pkcs8',
+                        keyBytes,
+                        { name: 'RSA-OAEP', hash: 'SHA-256' },
+                        false,
+                        ['decrypt']
+                    );
+                } catch (e) {
+                    throw new Error('Format Private Key PKCS#8 PEM tidak valid.');
+                }
+
+                const cipherBytes = base64ToBytes(text);
+                if (cipherBytes.length !== 256) {
+                    throw new Error(`Ukuran ciphertext RSA-2048 harus tepat 256 byte (ditemukan ${cipherBytes.length} byte).`);
+                }
+
+                try {
+                    const decrypted = await window.crypto.subtle.decrypt(
+                        { name: 'RSA-OAEP' },
+                        privateKey,
+                        cipherBytes
+                    );
+
+                    renderInspection('Detail Operasi Dekripsi Asimetris RSA-2048', `
+                        <p class="text-emerald-400">✓ Berhasil didekripsi menggunakan Private Key PKCS#8 dan padding OAEP-SHA256 terverifikasi.</p>
+                    `);
+
+                    return textDecoder.decode(decrypted);
+                } catch (e) {
+                    throw new Error('Dekripsi RSA gagal! Private Key tidak cocok dengan Public Key yang digunakan saat enkripsi.');
+                }
+            }
+        }
+
+        // --- C. Vigenere Cipher ---
+        function processVigenere(text, mode) {
+            const rawKey = document.getElementById('vigenereKey').value.toUpperCase().replace(/[^A-Z]/g, '');
+            const preserveNonAlpha = document.getElementById('vigenerePreserve').checked;
+
+            if (!rawKey) {
+                throw new Error('Kata kunci Vigenère harus berisi minimal 1 huruf alfabet (A-Z).');
+            }
+
+            let result = '';
+            let keyIndex = 0;
+            const steps = [];
+
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const code = char.charCodeAt(0);
+                const isUpper = code >= 65 && code <= 90;
+                const isLower = code >= 97 && code <= 122;
+
+                if (isUpper || isLower) {
+                    const base = isUpper ? 65 : 97;
+                    const p = code - base;
+                    const kChar = rawKey[keyIndex % rawKey.length];
+                    const k = kChar.charCodeAt(0) - 65;
+
+                    const c = mode === 'encrypt' 
+                        ? (p + k) % 26 
+                        : (p - k + 26) % 26;
+
+                    const outChar = String.fromCharCode(c + base);
+                    result += outChar;
+
+                    if (steps.length < 10) {
+                        steps.push({
+                            inChar: char,
+                            kChar: kChar,
+                            outChar: outChar,
+                            formula: mode === 'encrypt' ? `(${p}+${k}) mod 26 = ${c}` : `(${p}-${k}+26) mod 26 = ${c}`
+                        });
+                    }
+                    keyIndex++;
+                } else if (preserveNonAlpha) {
+                    result += char;
+                }
+            }
+
+            // Visualisasi pergeseran huruf
+            if (steps.length > 0) {
+                const cards = steps.map(s => `
+                    <div class="bg-gray-950/90 border border-gray-800 rounded-lg p-2 text-center min-w-[76px]">
+                        <div class="text-xs text-gray-400">${s.inChar} <span class="text-cyan-500">+</span> <span class="text-amber-400">${s.kChar}</span></div>
+                        <div class="text-sm font-bold text-emerald-400 my-0.5">↓ ${s.outChar}</div>
+                        <div class="text-[10px] text-gray-500">${s.formula}</div>
+                    </div>
+                `).join('');
+
+                renderInspection(`Visualisasi Pergeseran Vigenère (10 Huruf Pertama, Kunci: ${rawKey})`, `
+                    <div class="flex flex-wrap gap-2">${cards}</div>
+                `);
+            }
+
+            return result;
+        }
+
+        // --- D. Caesar Cipher ---
+        function caesarTransform(text, shift, mode) {
+            const s = mode === 'encrypt' ? shift : (26 - (shift % 26)) % 26;
+            let result = '';
+            for (let i = 0; i < text.length; i++) {
+                const code = text.charCodeAt(i);
+                if (code >= 65 && code <= 90) {
+                    result += String.fromCharCode(((code - 65 + s) % 26) + 65);
+                } else if (code >= 97 && code <= 122) {
+                    result += String.fromCharCode(((code - 97 + s) % 26) + 97);
+                } else {
+                    result += text[i];
+                }
+            }
+            return result;
+        }
+
+        function processCaesar(text, mode) {
+            const shift = parseInt(document.getElementById('caesarShiftNum').value, 10);
+            if (isNaN(shift) || shift < 1 || shift > 25) {
+                throw new Error('Nilai pergeseran (Shift) Caesar Cipher harus antara 1 hingga 25.');
+            }
+
+            const result = caesarTransform(text, shift, mode);
+
+            if (mode === 'decrypt') {
+                // Brute-Force Preview semua 25 kemungkinan
+                const sample = text.slice(0, 60) + (text.length > 60 ? '...' : '');
+                let rows = '';
+                for (let k = 1; k <= 25; k++) {
+                    const candidate = caesarTransform(sample, k, 'decrypt');
+                    const isSelected = k === shift;
+                    rows += `
+                        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg ${isSelected ? 'bg-cyan-500/20 border border-cyan-500/40 text-white' : 'bg-gray-950/60 text-gray-400'}">
+                            <span class="font-semibold w-20 shrink-0 ${isSelected ? 'text-cyan-300' : ''}">Shift -${k}:</span>
+                            <span class="truncate flex-1">${escapeHtml(candidate)}</span>
+                            ${isSelected ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/30 text-cyan-200 ml-2">Terpilih</span>' : ''}
+                        </div>
+                    `;
+                }
+                renderInspection('Brute-Force Cryptanalysis Preview (Semua 25 Kemungkinan Shift)', `
+                    <div class="max-h-52 overflow-y-auto space-y-1 pr-1">${rows}</div>
+                `);
+            } else {
+                const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                const shifted = alpha.split('').map((_, idx) => alpha[(idx + shift) % 26]).join('');
+                renderInspection(`Tabel Substitusi Alfabet (Shift +${shift})`, `
+                    <div class="bg-gray-950/80 p-3 rounded-xl border border-gray-800 overflow-x-auto space-y-1">
+                        <div class="text-gray-400 tracking-widest">Plain : ${alpha}</div>
+                        <div class="text-emerald-400 tracking-widest">Cipher: ${shifted}</div>
+                    </div>
+                `);
+            }
+
+            return result;
+        }
+
+        // --- E. Bitwise XOR Cipher ---
+        function processXOR(text, mode) {
+            const key = document.getElementById('xorKey').value;
+            const format = document.getElementById('xorFormat').value;
+
+            if (!key) {
+                throw new Error('Secret Key untuk XOR Cipher tidak boleh kosong.');
+            }
+
+            const keyBytes = textEncoder.encode(key);
+            let inputBytes;
+
+            if (mode === 'encrypt') {
+                inputBytes = textEncoder.encode(text);
+            } else {
+                inputBytes = format === 'hex' ? hexToBytes(text) : base64ToBytes(text);
+            }
+
+            const outputBytes = new Uint8Array(inputBytes.length);
+            const bitRows = [];
+
+            for (let i = 0; i < inputBytes.length; i++) {
+                const kByte = keyBytes[i % keyBytes.length];
+                const outByte = inputBytes[i] ^ kByte;
+                outputBytes[i] = outByte;
+
+                if (bitRows.length < 5) {
+                    const pBin = inputBytes[i].toString(2).padStart(8, '0');
+                    const kBin = kByte.toString(2).padStart(8, '0');
+                    const cBin = outByte.toString(2).padStart(8, '0');
+                    bitRows.push(`
+                        <tr class="border-b border-gray-800/80">
+                            <td class="py-1.5 px-2 text-gray-400">Byte [${i}]</td>
+                            <td class="py-1.5 px-2 text-cyan-300">${pBin} <span class="text-gray-500">(0x${inputBytes[i].toString(16).padStart(2,'0')})</span></td>
+                            <td class="py-1.5 px-2 text-amber-300">${kBin} <span class="text-gray-500">(0x${kByte.toString(16).padStart(2,'0')})</span></td>
+                            <td class="py-1.5 px-2 text-emerald-400 font-semibold">${cBin} <span class="text-gray-500">(0x${outByte.toString(16).padStart(2,'0')})</span></td>
+                        </tr>
+                    `);
+                }
+            }
+
+            if (bitRows.length > 0) {
+                renderInspection('Visualisasi Operasi Bitwise XOR (5 Byte Pertama)', `
+                    <div class="overflow-x-auto bg-gray-950/80 rounded-xl border border-gray-800">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-gray-800 text-[11px] text-gray-500">
+                                    <th class="py-2 px-2">Index</th>
+                                    <th class="py-2 px-2">Input (8-bit)</th>
+                                    <th class="py-2 px-2">Key (8-bit)</th>
+                                    <th class="py-2 px-2">Hasil XOR (⊕)</th>
+                                </tr>
+                            </thead>
+                            <tbody>${bitRows.join('')}</tbody>
+                        </table>
+                    </div>
+                `);
+            }
+
+            if (mode === 'encrypt') {
+                return format === 'hex' ? bytesToHex(outputBytes) : bytesToBase64(outputBytes);
+            } else {
+                return textDecoder.decode(outputBytes);
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function renderInspection(title, htmlContent) {
+            el.inspectionTitle.textContent = title;
+            el.inspectionContent.innerHTML = htmlContent;
+        }
+
+        // =========================================================================
+        // 4. UI CONTROLLER & EVENT LISTENERS
+        // =========================================================================
+        function switchAlgorithm(algoKey) {
+            state.algo = algoKey;
+            hideError();
+
+            // Update Tabs UI
+            el.algoTabs.forEach(tab => {
+                const isSelected = tab.dataset.algo === algoKey;
+                if (isSelected) {
+                    tab.className = 'algo-tab active flex flex-col items-start p-3.5 rounded-xl border transition-all text-left bg-cyan-500/15 border-cyan-500 text-white shadow-lg shadow-cyan-500/10';
+                } else {
+                    tab.className = 'algo-tab flex flex-col items-start p-3.5 rounded-xl border transition-all text-left bg-gray-900/60 border-gray-800 text-gray-300 hover:border-gray-700 hover:bg-gray-800/60';
+                }
+            });
+
+            // Show corresponding config panel
+            el.configs.forEach(cfg => cfg.classList.add('hidden'));
+            document.getElementById(`config-${algoKey}`).classList.remove('hidden');
+
+            // Update Metadata & Theory Panel
+            const meta = ALGO_METADATA[algoKey];
+            el.algoCategoryBadge.textContent = meta.category;
+            el.configPanelTitle.textContent = meta.title;
+            el.keyRequirementHint.textContent = meta.hint;
+            el.theoryTitle.textContent = meta.theoryTitle;
+
+            el.theoryBody.innerHTML = meta.theory.map(item => `
+                <div class="bg-gray-950/60 p-4 rounded-xl border border-gray-800/80 space-y-1.5">
+                    <h4 class="font-semibold text-cyan-400 text-xs uppercase tracking-wide">${item.heading}</h4>
+                    <p class="text-xs text-gray-300 leading-relaxed">${item.text}</p>
+                </div>
+            `).join('');
+
+            // Reset inspection placeholder
+            el.inspectionTitle.textContent = 'Inspeksi Parameter & Visualisasi Kriptografis';
+            el.inspectionContent.innerHTML = `<p class="text-gray-500 italic">Jalankan proses ${state.mode === 'encrypt' ? 'enkripsi' : 'dekripsi'} pada ${algoKey.toUpperCase()} untuk melihat detail teknis.</p>`;
+        }
+
+        function switchMode(newMode) {
+            state.mode = newMode;
+            hideError();
+
+            if (newMode === 'encrypt') {
+                el.btnModeEncrypt.className = 'mode-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg font-semibold text-sm transition-all bg-gradient-to-r from-cyan-600 to-cyan-500 text-white shadow-md';
+                el.btnModeDecrypt.className = 'mode-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg font-semibold text-sm transition-all text-gray-400 hover:text-white';
+                
+                el.inputLabel.textContent = 'Input Plaintext (Teks Asli)';
+                el.outputLabel.textContent = 'Output Ciphertext (Hasil Enkripsi)';
+                el.inputText.placeholder = 'Ketik atau tempel teks asli (plaintext) yang ingin dienkripsi...';
+                el.btnExecuteText.textContent = 'Proses Enkripsi';
+                el.btnSwapTest.innerHTML = `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+                    Tukar & Uji Dekripsi
+                `;
+            } else {
+                el.btnModeDecrypt.className = 'mode-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg font-semibold text-sm transition-all bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-md';
+                el.btnModeEncrypt.className = 'mode-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg font-semibold text-sm transition-all text-gray-400 hover:text-white';
+                
+                el.inputLabel.textContent = 'Input Ciphertext (Teks Terenkripsi)';
+                el.outputLabel.textContent = 'Output Plaintext (Hasil Dekripsi)';
+                el.inputText.placeholder = 'Tempel ciphertext yang ingin didekripsi kembali menjadi teks asli...';
+                el.btnExecuteText.textContent = 'Proses Dekripsi';
+                el.btnSwapTest.innerHTML = `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+                    Tukar & Uji Enkripsi
+                `;
+            }
+        }
+
+        async function executeCrypto() {
+            hideError();
+            const text = el.inputText.value;
+            if (!text.trim() && text.length === 0) {
+                showError('Input Kosong', 'Silakan masukkan teks pada kolom input terlebih dahulu.');
+                return;
+            }
+
+            const t0 = performance.now();
+            try {
+                let output = '';
+                switch (state.algo) {
+                    case 'aes':
+                        output = await processAES(text, state.mode);
+                        break;
+                    case 'rsa':
+                        output = await processRSA(text, state.mode);
+                        break;
+                    case 'vigenere':
+                        output = processVigenere(text, state.mode);
+                        break;
+                    case 'caesar':
+                        output = processCaesar(text, state.mode);
+                        break;
+                    case 'xor':
+                        output = processXOR(text, state.mode);
+                        break;
+                }
+                const t1 = performance.now();
+                el.outputText.value = output;
+                el.processTimeBadge.textContent = `Selesai dalam ${(t1 - t0).toFixed(2)} ms`;
+                updateStats();
+            } catch (err) {
+                showError(`Gagal Melakukan ${state.mode === 'encrypt' ? 'Enkripsi' : 'Dekripsi'}`, err.message);
+            }
+        }
+
+        // Clipboard & File Helpers
+        function copyToClipboard(text, label = 'Teks') {
+            if (!text) return;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`${label} berhasil disalin ke clipboard!`);
+        }
+
+        function copyTextFromId(elementId, label) {
+            const val = document.getElementById(elementId).value;
+            if (!val) {
+                showError('Tidak Ada Data', `${label} masih kosong.`);
+                return;
+            }
+            copyToClipboard(val, label);
+        }
+
+        function downloadTextFile(content, filename) {
+            if (!content) {
+                showError('Tidak Ada Hasil', 'Belum ada data untuk diunduh.');
+                return;
+            }
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`File ${filename} berhasil diunduh!`);
+        }
+
+        function downloadPem(elementId, filename) {
+            const val = document.getElementById(elementId).value;
+            downloadTextFile(val, filename);
+        }
+
+        // Bind Events
+        el.algoTabs.forEach(tab => {
+            tab.addEventListener('click', () => switchAlgorithm(tab.dataset.algo));
+        });
+
+        el.btnModeEncrypt.addEventListener('click', () => switchMode('encrypt'));
+        el.btnModeDecrypt.addEventListener('click', () => switchMode('decrypt'));
+        el.btnExecute.addEventListener('click', executeCrypto);
+        el.inputText.addEventListener('input', updateStats);
+
+        // Swap Output to Input & Flip Mode
+        el.btnSwapTest.addEventListener('click', () => {
+            const currentOut = el.outputText.value;
+            if (!currentOut) {
+                showError('Output Kosong', 'Jalankan enkripsi/dekripsi terlebih dahulu sebelum menukar data.');
+                return;
+            }
+            el.inputText.value = currentOut;
+            el.outputText.value = '';
+            switchMode(state.mode === 'encrypt' ? 'decrypt' : 'encrypt');
+            updateStats();
+            showToast('Output dipindahkan ke Input! Klik proses untuk menguji.');
+        });
+
+        // Reset Button
+        el.btnResetAll.addEventListener('click', () => {
+            el.inputText.value = '';
+            el.outputText.value = '';
+            el.processTimeBadge.textContent = 'Siap diproses';
+            hideError();
+            updateStats();
+            showToast('Workspace berhasil dibersihkan.', 'info');
+        });
+
+        // Copy & Download Output
+        el.btnCopyOutput.addEventListener('click', () => copyToClipboard(el.outputText.value, 'Hasil output'));
+        el.btnDownloadOutput.addEventListener('click', () => {
+            const prefix = state.mode === 'encrypt' ? 'encrypted' : 'decrypted';
+            downloadTextFile(el.outputText.value, `cryptolab_${state.algo}_${prefix}.txt`);
+        });
+
+        // Sample Text
+        el.btnSampleText.addEventListener('click', () => {
+            if (state.mode === 'decrypt') switchMode('encrypt');
+            el.inputText.value = 'Pesan Rahasia Mahasiswa Informatika: Evaluasi keamanan algoritma kriptografi simetris dan asimetris pada sistem informasi modern 2026.';
+            updateStats();
+        });
+
+        // File Upload .txt
+        el.fileUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                el.inputText.value = ev.target.result;
+                updateStats();
+                showToast(`File "${file.name}" berhasil dimuat.`);
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        // AES Controls
+        document.getElementById('btnToggleAesPass').addEventListener('click', () => {
+            const input = document.getElementById('aesPassword');
+            const eyeOpen = document.getElementById('iconEyeOpen');
+            const eyeClosed = document.getElementById('iconEyeClosed');
+            if (input.type === 'password') {
+                input.type = 'text';
+                eyeOpen.classList.add('hidden');
+                eyeClosed.classList.remove('hidden');
+            } else {
+                input.type = 'password';
+                eyeOpen.classList.remove('hidden');
+                eyeClosed.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('btnGenAesKey').addEventListener('click', () => {
+            const randomBytes = window.crypto.getRandomValues(new Uint8Array(16));
+            const hexPass = bytesToHex(randomBytes);
+            const input = document.getElementById('aesPassword');
+            input.value = hexPass;
+            input.type = 'text';
+            document.getElementById('iconEyeOpen').classList.add('hidden');
+            document.getElementById('iconEyeClosed').classList.remove('hidden');
+            showToast('Passphrase acak 128-bit berhasil dibuat!');
+        });
+
+        // RSA Generate Key Pair
+        document.getElementById('btnGenRsaKeys').addEventListener('click', generateRsaKeyPair);
+
+        // Caesar Slider & Number Sync
+        const caesarRange = document.getElementById('caesarShiftRange');
+        const caesarNum = document.getElementById('caesarShiftNum');
+        const caesarFormula = document.getElementById('caesarShiftFormula');
+
+        caesarRange.addEventListener('input', () => {
+            caesarNum.value = caesarRange.value;
+            caesarFormula.textContent = caesarRange.value;
+        });
+        caesarNum.addEventListener('input', () => {
+            let val = parseInt(caesarNum.value, 10);
+            if (val < 1) val = 1;
+            if (val > 25) val = 25;
+            if (!isNaN(val)) {
+                caesarRange.value = val;
+                caesarFormula.textContent = val;
+            }
+        });
+
+        // Initialize Default View
+        window.addEventListener('DOMContentLoaded', () => {
+            switchAlgorithm('aes');
+            updateStats();
+        });
+    </script>
+</body>
+</html>
